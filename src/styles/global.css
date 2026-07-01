@@ -1,0 +1,262 @@
+/* Light/Dark mode status variables and styling */
+:root {
+  --column-bg: rgba(0, 0, 0, 0.02);
+  --card-bg: #ffffff;
+  
+  --todo-color: #2563eb;
+  --todo-bg: rgba(37, 99, 235, 0.08);
+  --todo-border: rgba(37, 99, 235, 0.2);
+
+  --progress-color: #d97706;
+  --progress-bg: rgba(217, 119, 6, 0.08);
+  --progress-border: rgba(217, 119, 6, 0.2);
+
+  --done-color: #059669;
+  --done-bg: rgba(5, 150, 105, 0.08);
+  --done-border: rgba(5, 150, 105, 0.2);
+
+  --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+  --card-shadow-hover: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --column-bg: rgba(255, 255, 255, 0.025);
+    --card-bg: #1f2028;
+    
+    --todo-color: #60a5fa;
+    --todo-bg: rgba(96, 165, 250, 0.15);
+    --todo-border: rgba(96, 165, 250, 0.3);
+
+    --progress-color: #fbbf24;
+    --progress-bg: rgba(251, 191, 36, 0.15);
+    --progress-border: rgba(251, 191, 36, 0.3);
+
+    --done-color: #34d399;
+    --done-bg: rgba(52, 211, 153, 0.15);
+    --done-border: rgba(52, 211, 153, 0.3);
+
+    --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2), 0 2px 4px -1px rgba(0, 0, 0, 0.1);
+    --card-shadow-hover: 0 12px 20px -3px rgba(0, 0, 0, 0.4), 0 4px 6px -2px rgba(0, 0, 0, 0.2);
+  }
+}
+
+/* Header Component Styles */
+.app-header {
+  padding: 40px 24px 24px;
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(180deg, var(--bg) 0%, rgba(0,0,0,0.01) 100%);
+}
+
+.header-container {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.app-title {
+  font-size: 42px;
+  font-weight: 800;
+  letter-spacing: -1.2px;
+  line-height: 1.2;
+  padding-bottom: 8px;
+  margin: 0 0 4px;
+  color: var(--text-h);
+  background: linear-gradient(135deg, var(--text-h) 30%, var(--accent) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.app-subtitle {
+  font-size: 16px;
+  color: var(--text);
+  font-weight: 400;
+  margin: 0;
+  letter-spacing: 0.2px;
+}
+
+/* Board Component Styles */
+.board-container {
+  padding: 32px 24px 48px;
+  flex-grow: 1;
+  background-color: var(--bg);
+}
+
+.board-grid {
+  display: flex;
+  gap: 24px;
+  width: 100%;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* Column Component Styles */
+.board-column {
+  flex: 1 1 300px;
+  max-width: 360px;
+  min-height: 500px;
+  background-color: var(--column-bg);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-sizing: border-box;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.board-column:hover {
+  border-color: var(--accent-border);
+}
+
+.column-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--border);
+}
+
+/* Accent lines top of columns to visual category */
+.board-column:nth-child(1) .column-header {
+  border-bottom-color: var(--todo-color);
+}
+.board-column:nth-child(2) .column-header {
+  border-bottom-color: var(--progress-color);
+}
+.board-column:nth-child(3) .column-header {
+  border-bottom-color: var(--done-color);
+}
+
+.column-title {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0;
+  color: var(--text-h);
+}
+
+.task-count {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text);
+  background-color: var(--border);
+  padding: 3px 8px;
+  border-radius: 999px;
+  min-width: 18px;
+  text-align: center;
+}
+
+.column-tasks {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex-grow: 1;
+}
+
+/* TaskCard Component Styles */
+.task-card {
+  background-color: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: var(--card-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+  cursor: default;
+  text-align: left;
+}
+
+.task-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--card-shadow-hover);
+  border-color: rgba(170, 59, 255, 0.25);
+}
+
+.task-title {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0;
+  color: var(--text-h);
+  line-height: 1.4;
+}
+
+.task-description {
+  font-size: 14px;
+  color: var(--text);
+  margin: 0;
+  line-height: 1.5;
+  /* Limit to 3 lines of description for unified look */
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.task-footer {
+  display: flex;
+  margin-top: 4px;
+}
+
+.status-badge {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  text-transform: uppercase;
+  border: 1px solid transparent;
+}
+
+.status-badge.status-todo {
+  color: var(--todo-color);
+  background-color: var(--todo-bg);
+  border-color: var(--todo-border);
+}
+
+.status-badge.status-progress {
+  color: var(--progress-color);
+  background-color: var(--progress-bg);
+  border-color: var(--progress-border);
+}
+
+.status-badge.status-done {
+  color: var(--done-color);
+  background-color: var(--done-bg);
+  border-color: var(--done-border);
+}
+
+/* Responsive Queries for wrapping columns */
+@media (max-width: 1024px) {
+  .board-grid {
+    gap: 16px;
+  }
+  .board-column {
+    flex: 1 1 calc(50% - 16px);
+    max-width: none;
+    min-height: auto;
+  }
+}
+
+@media (max-width: 767px) {
+  .app-header {
+    padding: 30px 16px 20px;
+  }
+  .app-title {
+    font-size: 32px;
+  }
+  .board-container {
+    padding: 16px 16px 32px;
+  }
+  .board-grid {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .board-column {
+    flex: 1 1 auto;
+    max-width: none;
+  }
+}
