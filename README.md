@@ -1,16 +1,78 @@
-# React + Vite
+# Interactive Kanban Task Board
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A responsive Kanban-style task board built with React 19, Vite, and vanilla CSS. The app lets users create, edit, delete, move, and reorder tasks across To Do, In Progress, and Done columns while keeping everything saved in browser storage.
 
-Currently, two official plugins are available:
+## ✨ What’s included
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Drag-and-drop task movement and reordering inside the board
+- Create and edit task forms with validation and assignee selection
+- Persistent task storage using localStorage
+- Theme support with light and dark modes
+- User registry loading from a mock API with loading and error states
+- A reusable logging higher-order component for selected UI components
 
-## React Compiler
+## 🧩 Main project flow
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+1. The app loads initial sample tasks from the data layer.
+2. The task hook manages all task state updates and stores them in local storage.
+3. The board renders tasks grouped by status and supports drag-and-drop interactions.
+4. The task form allows users to add or update tasks, including assignees.
+5. The user context fetches team members for selection in the form.
 
-## Expanding the ESLint configuration
+## 📁 Project structure
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```text
+task-board/
+├── public/                 # Static assets
+├── src/
+│   ├── components/         # Reusable UI components
+│   │   ├── Board.jsx
+│   │   ├── Column.jsx
+│   │   ├── Header.jsx
+│   │   ├── LoadingSpinner.jsx
+│   │   ├── TaskCard.jsx
+│   │   └── TaskForm.jsx
+│   ├── constants/          # App-wide labels, messages, and status values
+│   ├── context/            # User context provider
+│   ├── data/               # Seed task data
+│   ├── dnd/                # Drag-and-drop helpers and provider
+│   ├── hoc/                # Higher-order components
+│   ├── hooks/              # Custom task logic hook
+│   ├── services/           # API helpers
+│   ├── styles/             # Global styles
+│   ├── App.jsx             # Main app container
+│   ├── index.css           # Theme variables and base styles
+│   └── main.jsx            # Entry point
+├── index.html
+├── package.json
+├── vite.config.js
+└── README.md
+```
+
+## 🛠️ Setup
+
+1. Install dependencies:
+
+   ```bash
+   npm install
+   ```
+
+2. Start the development server:
+
+   ```bash
+   npm run dev
+   ```
+
+3. Open the app in your browser at http://localhost:5173
+
+4. Optional checks:
+
+   ```bash
+   npm run lint
+   npm run build
+   ```
+
+## 💡 Notes
+
+- The board uses browser localStorage so task data remains available after refresh.
+- If the user registry API is unavailable, the app still keeps the task board usable and shows an error message.
