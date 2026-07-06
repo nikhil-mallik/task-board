@@ -75,14 +75,20 @@
   padding: 32px 24px 48px;
   flex-grow: 1;
   background-color: var(--bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 .board-grid {
   display: flex;
   gap: 24px;
   width: 100%;
-  justify-content: center;
+  max-width: 1400px;
+  justify-content: flex-start;
   flex-wrap: wrap;
+  padding: 0 16px;
+  box-sizing: border-box;
 }
 
 /* Column Component Styles */
@@ -279,6 +285,19 @@
   width: 100%;
 }
 
+.task-form-dialog {
+  width: min(92vw, 760px);
+  max-width: 760px;
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+
+.task-form-dialog::backdrop {
+  background: rgba(7, 12, 24, 0.6);
+  backdrop-filter: blur(3px);
+}
+
 .btn-toggle-form {
   display: inline-flex;
   align-items: center;
@@ -422,6 +441,296 @@
   .btn-secondary:hover {
     background-color: rgba(255, 255, 255, 0.08);
   }
+}
+
+/* ==========================================================================
+   Board Controls and Filter Panel Styles
+   ========================================================================== */
+.board-controls {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+  margin-bottom: 32px;
+  width: 100%;
+  max-width: 1400px;
+  padding: 0 16px;
+  box-sizing: border-box;
+}
+
+.filter-panel {
+  flex: 0 0 300px;
+  background-color: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: var(--card-shadow);
+}
+
+.task-form-wrapper {
+  flex: 1;
+  min-width: 0;
+  max-width: 600px;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.filter-header {
+  margin-bottom: 16px;
+}
+
+.filter-title {
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0;
+  color: var(--text-h);
+}
+
+.filter-trigger-wrapper {
+  position: relative;
+}
+
+.filter-trigger-btn {
+  width: 100%;
+  padding: 12px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background-color: var(--bg);
+  color: var(--text-h);
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s;
+}
+
+.filter-trigger-btn:hover {
+  background-color: var(--column-bg);
+  border-color: var(--accent);
+}
+
+.filter-trigger-text {
+  flex: 1;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.filter-trigger-icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  transition: transform 0.2s;
+}
+
+.filter-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background-color: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+  margin-top: 8px;
+  z-index: 1000;
+  overflow: hidden;
+}
+
+:root[data-theme='dark'] .filter-dropdown {
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+}
+
+.filter-search-wrapper {
+  padding: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.filter-search-input {
+  width: 100%;
+  padding: 10px 12px;
+  font-size: 14px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background-color: var(--bg);
+  color: var(--text-h);
+  font-family: inherit;
+  box-sizing: border-box;
+  transition: border-color 0.2s;
+}
+
+.filter-search-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-bg);
+}
+
+.filter-table-wrapper {
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.filter-users-list {
+  max-height: 320px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.filter-user-item {
+  padding: 12px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  background-color: transparent;
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+
+.filter-user-item:last-child {
+  border-bottom: none;
+}
+
+.filter-user-item:hover {
+  background-color: var(--column-bg);
+  color: var(--text-h);
+}
+
+.filter-user-item.active {
+  background-color: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+
+.filter-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.filter-table thead {
+  background-color: var(--column-bg);
+  position: sticky;
+  top: 0;
+}
+
+.filter-table th {
+  padding: 10px 12px;
+  text-align: left;
+  font-weight: 600;
+  color: var(--text-h);
+  border-bottom: 1px solid var(--border);
+}
+
+.filter-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+}
+
+.filter-table tr:last-child td {
+  border-bottom: none;
+}
+
+.filter-table tbody tr:hover {
+  background-color: var(--column-bg);
+}
+
+.filter-table tbody tr.active {
+  background-color: var(--accent-bg);
+}
+
+.filter-table .user-name {
+  font-weight: 600;
+  color: var(--text-h);
+}
+
+.filter-table .user-action {
+  text-align: center;
+}
+
+.filter-table-btn {
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background-color: var(--bg);
+  color: var(--text);
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    color 0.2s;
+}
+
+.filter-table-btn:hover {
+  background-color: var(--column-bg);
+  border-color: var(--accent);
+}
+
+.filter-table-btn.active {
+  background-color: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.filter-error {
+  font-size: 12px;
+  color: #ef4444;
+  padding: 12px;
+  background-color: #fef2f2;
+  border-radius: 6px;
+  border: 1px solid #fca5a5;
+  margin: 0;
+}
+
+.filter-empty {
+  font-size: 14px;
+  color: var(--text);
+  text-align: center;
+  padding: 20px 12px;
+  margin: 0;
+  opacity: 0.7;
+}
+
+.filter-actions {
+  padding: 12px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: center;
+}
+
+.filter-clear-btn {
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  border: 1px solid #fca5a5;
+  border-radius: 6px;
+  background-color: transparent;
+  color: #ef4444;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+
+.filter-clear-btn:hover {
+  background-color: #fef2f2;
+  color: #991b1b;
 }
 
 /* ==========================================================================

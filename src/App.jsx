@@ -1,3 +1,4 @@
+// Main application component that wires together theme state, task management, and the board UI.
 import { useState, useEffect, useContext } from 'react';
 import Header from './components/Header';
 import Board from './components/Board';
@@ -29,10 +30,13 @@ function App() {
   };
 
   // Instantiate the custom tasks hook
-  const { tasks, addTask, moveTask, deleteTask, updateTask } = useTasks();
+  const { tasks, addTask, moveTask, deleteTask, updateTask, reorderTasks } = useTasks();
 
   // Track the task currently being edited in the form
   const [editingTask, setEditingTask] = useState(null);
+
+  // Track the selected filter (user) for filtering tasks
+  const [filterUser, setFilterUser] = useState(null);
 
   // Consume users loading state from global context
   const { loading, error } = useContext(UserContext);
@@ -47,9 +51,12 @@ function App() {
         onMoveTask={moveTask}
         onDeleteTask={deleteTask}
         onUpdateTask={updateTask}
+        reorderTasks={reorderTasks}
         editingTask={editingTask}
         setEditingTask={setEditingTask}
         userError={error}
+        filterUser={filterUser}
+        onFilterChange={setFilterUser}
       />
     </>
   );

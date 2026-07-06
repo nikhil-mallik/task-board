@@ -1,14 +1,33 @@
 /* eslint-disable react-refresh/only-export-components */
+// Board container that renders the task form and the three kanban columns.
 import Column from './Column';
 import TaskForm from './TaskForm';
+import FilterPanel from './FilterPanel';
+import DragDropProvider from '../dnd/DragDropProvider.jsx';
 import withLogger from '../hoc/withLogger.jsx';
 import { TASK_STATUS, COLUMN_TITLES, ERROR_MESSAGES } from '../constants/appConstants';
+import { getTasksByStatus } from '../dnd/sortableUtils';
 
-function Board({ tasks, onAddTask, onMoveTask, onDeleteTask, onUpdateTask, editingTask, setEditingTask, userError }) {
-  // Filter/group tasks dynamically based on status props
-  const todoTasks = tasks.filter((task) => task.status === TASK_STATUS.TODO);
-  const progressTasks = tasks.filter((task) => task.status === TASK_STATUS.PROGRESS);
-  const doneTasks = tasks.filter((task) => task.status === TASK_STATUS.DONE);
+function Board({
+  tasks,
+  onAddTask,
+  onMoveTask,
+  onDeleteTask,
+  onUpdateTask,
+  reorderTasks,
+  editingTask,
+  setEditingTask,
+  userError,
+  filterUser,
+  onFilterChange
+}) {
+  // Filter tasks by selected user if a filter is active
+  const filteredTasks = filterUser ? tasks.filter((task) => task.assignedTo === filterUser) : tasks;
+
+  // Sort tasks by order within each column
+  const todoTasks = getTasksByStatus(filteredTasks, TASK_STATUS.TODO);
+  const progressTasks = getTasksByStatus(filteredTasks, TASK_STATUS.PROGRESS);
+  const doneTasks = getTasksByStatus(filteredTasks, TASK_STATUS.DONE);
 
   return (
     <main className="board-container">
@@ -24,33 +43,52 @@ function Board({ tasks, onAddTask, onMoveTask, onDeleteTask, onUpdateTask, editi
         </div>
       )}
 
-      {/* Task Creation / Edit Form */}
-      <TaskForm
-        key={editingTask ? editingTask.id : 'new'}
-        onAddTask={onAddTask}
-        editingTask={editingTask}
-        onUpdateTask={onUpdateTask}
-        onCancel={() => setEditingTask(null)}
-      />
-
-      {/* Columns Grid */}
-      <div className="board-grid">
-        <Column
-          title={COLUMN_TITLES.TODO}
-          tasks={todoTasks}
-          onMoveTask={onMoveTask}
-          onDeleteTask={onDeleteTask}
-          onEditTask={setEditingTask}
+      {/* Filter Panel (Left) and Task Creation / Edit Form (Right) */}
+      <div className="board-controls">
+        <FilterPanel selectedUser={filterUser} onFilterChange={onFilterChange} />
+        <TaskForm
+          key={editingTask ? editingTask.id : 'new'}
+          onAddTask={onAddTask}
+          editingTask={editingTask}
+          onUpdateTask={onUpdateTask}
+          onCancel={() => setEditingTask(null)}
         />
-        <Column
-          title={COLUMN_TITLES.PROGRESS}
-          tasks={progressTasks}
-          onMoveTask={onMoveTask}
-          onDeleteTask={onDeleteTask}
-          onEditTask={setEditingTask}
-        />
-        <Column title={COLUMN_TITLES.DONE} tasks={doneTasks} onMoveTask={onMoveTask} onDeleteTask={onDeleteTask} />
       </div>
+
+      {/* Columns Grid wrapped with DnD Provider */}
+      <DragDropProvider
+        tasks={filteredTasks}
+        reorderTasks={reorderTasks}
+        onMoveTask={onMoveTask}
+        onDeleteTask={onDeleteTask}
+        onEditTask={setEditingTask}
+      >
+        <div className="board-grid">
+          <Column
+            title={COLUMN_TITLES.TODO}
+            status={TASK_STATUS.TODO}
+            tasks={todoTasks}
+            onMoveTask={onMoveTask}
+            onDeleteTask={onDeleteTask}
+            onEditTask={setEditingTask}
+          />
+          <Column
+            title={COLUMN_TITLES.PROGRESS}
+            status={TASK_STATUS.PROGRESS}
+            tasks={progressTasks}
+            onMoveTask={onMoveTask}
+            onDeleteTask={onDeleteTask}
+            onEditTask={setEditingTask}
+          />
+          <Column
+            title={COLUMN_TITLES.DONE}
+            status={TASK_STATUS.DONE}
+            tasks={doneTasks}
+            onMoveTask={onMoveTask}
+            onDeleteTask={onDeleteTask}
+          />
+        </div>
+      </DragDropProvider>
     </main>
   );
 }

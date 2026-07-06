@@ -1,36 +1,67 @@
 /* eslint-disable react-refresh/only-export-components */
-import { useState, useContext, useEffect } from 'react';
+// Modal form used for creating and editing tasks with validation and assignee selection.
+import { useState, useContext, useEffect, useRef, useCallback } from 'react';
 import { UserContext } from '../context/UserContext';
 import withLogger from '../hoc/withLogger.jsx';
 import { FORM_LABELS, BUTTON_LABELS, ERROR_MESSAGES } from '../constants/appConstants';
 
 function TaskForm({ onAddTask, editingTask, onUpdateTask, onCancel }) {
-  // If editingTask is provided, we start with the form open and populated
-  const [isOpen, setIsOpen] = useState(!!editingTask);
   const [title, setTitle] = useState(editingTask ? editingTask.title : '');
   const [description, setDescription] = useState(editingTask ? editingTask.description : '');
   const [assignedTo, setAssignedTo] = useState(editingTask ? editingTask.assignedTo || '' : '');
   const [errors, setErrors] = useState({});
 
+  // Dialog ref for modal control
+  const dialogRef = useRef(null);
+
   // Consume user data from global UserContext
   const { users, loading, error } = useContext(UserContext);
 
-  // Scroll smoothly to the top when editing a task
+  // Auto-open the dialog when editing a task
   useEffect(() => {
-    if (editingTask) {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (editingTask && dialogRef.current && !dialogRef.current.open) {
+      dialogRef.current.showModal();
     }
   }, [editingTask]);
 
-  const handleToggle = () => {
-    if (isOpen && editingTask && onCancel) {
-      onCancel();
+  const openDialog = () => {
+    if (dialogRef.current) {
+      dialogRef.current.showModal();
     }
-    setIsOpen(!isOpen);
+  };
+
+  const closeDialog = useCallback(() => {
+    if (dialogRef.current) {
+      dialogRef.current.close();
+    }
     setTitle('');
     setDescription('');
     setAssignedTo('');
     setErrors({});
+    if (editingTask && onCancel) {
+      onCancel();
+    }
+  }, [editingTask, onCancel]);
+
+  // Handle native dialog cancel event (Escape key)
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    const handleCancel = (e) => {
+      e.preventDefault();
+      closeDialog();
+    };
+
+    dialog.addEventListener('cancel', handleCancel);
+    return () => dialog.removeEventListener('cancel', handleCancel);
+  }, [closeDialog]);
+
+  // Close dialog when clicking on the backdrop
+  const handleBackdropClick = (e) => {
+    if (e.target === dialogRef.current) {
+      closeDialog();
+    }
   };
 
   const handleSubmit = (e) => {
@@ -62,45 +93,31 @@ function TaskForm({ onAddTask, editingTask, onUpdateTask, onCancel }) {
         description: trimmedDescription,
         assignedTo
       });
-      if (onCancel) {
-        onCancel();
-      }
     } else {
       // Add Mode
       onAddTask(trimmedTitle, trimmedDescription, assignedTo);
     }
 
-    setTitle('');
-    setDescription('');
-    setAssignedTo('');
-    setErrors({});
-    setIsOpen(false);
-  };
-
-  const handleCancel = () => {
-    if (editingTask && onCancel) {
-      onCancel(); // Resets editing state in parent, causing remount
-    }
-    setIsOpen(false);
-    setTitle('');
-    setDescription('');
-    setAssignedTo('');
-    setErrors({});
+    closeDialog();
   };
 
   const isEditMode = !!editingTask;
 
   return (
     <div className="task-form-wrapper">
-      {!isOpen ? (
-        <button type="button" className="btn-toggle-form" onClick={handleToggle}>
+      {/* Toggle button — only shown when not in edit mode */}
+      {!isEditMode && (
+        <button type="button" className="btn-toggle-form" onClick={openDialog}>
           <svg className="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <line x1="12" y1="5" x2="12" y2="19" />
             <line x1="5" y1="12" x2="19" y2="12" />
           </svg>
           {BUTTON_LABELS.ADD}
         </button>
-      ) : (
+      )}
+
+      {/* Modal Dialog */}
+      <dialog ref={dialogRef} className="task-form-dialog" onClick={handleBackdropClick}>
         <form onSubmit={handleSubmit} className="task-form">
           <h3 className="form-title">{isEditMode ? FORM_LABELS.EDIT_TITLE : FORM_LABELS.CREATE_TITLE}</h3>
 
@@ -176,7 +193,7 @@ function TaskForm({ onAddTask, editingTask, onUpdateTask, onCancel }) {
           </div>
 
           <div className="form-actions">
-            <button type="button" className="btn-secondary" onClick={handleCancel}>
+            <button type="button" className="btn-secondary" onClick={closeDialog}>
               {BUTTON_LABELS.CANCEL}
             </button>
             <button type="submit" className="btn-primary">
@@ -184,7 +201,7 @@ function TaskForm({ onAddTask, editingTask, onUpdateTask, onCancel }) {
             </button>
           </div>
         </form>
-      )}
+      </dialog>
     </div>
   );
 }

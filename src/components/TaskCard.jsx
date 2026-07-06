@@ -1,3 +1,6 @@
+// Task card UI for displaying a task and its available actions inside a column.
+import { useSortable } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 import { TASK_STATUS, COLUMN_TITLES, BUTTON_LABELS, CARD_LABELS } from '../constants/appConstants';
 
 function TaskCard({ id, title, description, status, assignedTo, onMoveTask, onDeleteTask, onEditTask }) {
@@ -9,6 +12,15 @@ function TaskCard({ id, title, description, status, assignedTo, onMoveTask, onDe
     [TASK_STATUS.DONE]: COLUMN_TITLES.DONE
   };
 
+  // @dnd-kit sortable hook
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    cursor: onEditTask && statusLower !== TASK_STATUS.DONE ? 'grab' : 'default'
+  };
+
   const handleCardClick = () => {
     if (statusLower === TASK_STATUS.DONE) return;
     if (onEditTask) {
@@ -18,9 +30,12 @@ function TaskCard({ id, title, description, status, assignedTo, onMoveTask, onDe
 
   return (
     <article
-      className="task-card"
+      ref={setNodeRef}
+      className={`task-card${isDragging ? ' dragging' : ''}`}
+      style={style}
       onClick={handleCardClick}
-      style={{ cursor: onEditTask && statusLower !== TASK_STATUS.DONE ? 'pointer' : 'default' }}
+      {...attributes}
+      {...listeners}
     >
       <h3 className="task-title">{title}</h3>
       <p className="task-description">{description}</p>

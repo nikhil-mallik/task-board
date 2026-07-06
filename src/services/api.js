@@ -1,3 +1,4 @@
+// API helper for fetching user data from the mock backend used by the task form.
 import { ERROR_MESSAGES } from '../constants/appConstants';
 
 const USERS_API_URL = 'https://jsonplaceholder.typicode.com/users';

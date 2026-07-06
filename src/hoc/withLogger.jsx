@@ -1,3 +1,4 @@
+// Higher-order component that logs lifecycle events for wrapped UI components.
 import { useEffect, useRef } from 'react';
 import { LOGGER_LABELS } from '../constants/appConstants';
 

@@ -79,3 +79,13 @@ export const LOGGER_LABELS = Object.freeze({
   UPDATED: 'updated',
   PREFIX: '[Logger]'
 });
+
+export const FILTER_LABELS = Object.freeze({
+  TITLE: 'Filter by Assignee',
+  TRIGGER_TEXT: 'Select User...',
+  TRIGGER_TEXT_FILTERED: 'Filtered:',
+  SEARCH_PLACEHOLDER: 'Search users...',
+  NO_USERS_MATCH: 'No users match',
+  NO_USERS_AVAILABLE: 'No users available',
+  CLEAR_BUTTON: 'Clear Filter'
+});

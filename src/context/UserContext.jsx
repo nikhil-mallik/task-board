@@ -1,4 +1,5 @@
 /* eslint-disable react-refresh/only-export-components */
+// Global context for loading and sharing the available users list across the app.
 import { createContext, useState, useEffect } from 'react';
 import { fetchUsers } from '../services/api';
 import { ERROR_MESSAGES } from '../constants/appConstants';
